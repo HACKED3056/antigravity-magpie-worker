@@ -9,7 +9,7 @@ description: Dispatch multi-model Magpie workers (deepseek/kimi/kimi-pro/minimax
 
 ## 一、三层闭环与进度面板
 
-- **Gemini Neon（多轮决策主脑）**：每轮基于返回结果思考下一步方向、冻结公共契约、切分 `WriteScopes`，全程用 `update_steps` 展示实时任务面板。
+- **主控决策脑（Gemini Neon 旗舰 / Gemini Helium 日常主力，按需切换）**：每轮基于返回结果思考下一步方向、冻结公共契约、切分 `WriteScopes`，全程用 `update_steps` 展示实时任务面板。
 - **Magpie 多模型层（`dispatch.ps1`）**：执行只读侦察、多模型思路并排、分片施工与带 `-Session` 缓存返工。
 - **Gemini Helium（独立验收层）**：施工后审查完整 `git diff`、`ScopeCheck` 与真实测试输出，将**精炼结论与问题清单**回流给 **Gemini Neon** 拍板返工或交付。
 

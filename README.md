@@ -17,7 +17,7 @@
 ## 核心特性
 
 - **双引擎架构**：`-Engine auto` 默认优先使用轻量 `agy.exe --settings magpie-settings.json`（Go 原生、零 OMO / 零 Bun 崩溃、原生 `thinkingLevel`）；`-Mode omo` / `-Visible` / `-Engine opencode` 自动回落 `opencode run --pure` 且默认关闭无用 MCP（需要时加 `-EnableMcp`）。
-- **三层协作闭环**：**Gemini Neon**（规划 / 契约冻结 / 多轮决策）→ **Magpie 多模型池**（`scripts/dispatch.ps1` 调度执行）→ **Gemini Helium**（独立验收 `git diff`、`ScopeCheck` 与真实测试）。
+- **三层协作闭环**：主控决策层支持 **Gemini Neon**（旗舰架构）与 **Gemini Helium**（日常高性价比主力）按需热切换 → **Magpie 多模型池**（`scripts/dispatch.ps1` 调度执行）→ **Gemini Helium**（独立验收 `git diff`、`ScopeCheck` 与真实测试）。
 - **多模型「思路并排」打擂**：复杂问题一键并行拉起异构模型（DeepSeek / Kimi / MiniMax / GLM）只读会诊出方案对比，避免单模型同源盲区。
 - **渐进式披露防上下文膨胀**：主技能入口仅 **50 行**，任务模板与 `/swarm` 手册按需加载，拒绝控制面“治理税”。
 - **进度透明 + `/swarm` 互通**：原生 `update_steps` 待办面板实时可见，大型项目通过 `/swarm` 留言板 `@` 协同与独立副本隔离。
@@ -138,6 +138,12 @@ Copy-Item -Recurse -Force .\* "$env:USERPROFILE\.gemini\config\skills\deepseek-w
 参考 [examples/GEMINI.md](examples/GEMINI.md) 中的 12 行协作规则，按需追加到全局规则文件 `%USERPROFILE%\.gemini\config\GEMINI.md`。
 
 ### 4. 示例命令
+
+**最简一行直派 DeepSeek（默认无需传 `-Category` / `-Preset`）：**
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\.gemini\config\skills\deepseek-worker\scripts\dispatch.ps1" -Dir "<项目路径>" -Prompt "1. 检查目标文件逻辑；2. 修复空值报错并运行测试。"
+```
 
 **只读侦察（`quick` 档）：**
 

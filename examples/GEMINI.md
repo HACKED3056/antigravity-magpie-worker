@@ -1,6 +1,6 @@
 # Antigravity (Gemini) × OpenCode × Magpie 多模型协作规则
 
-- **角色分工**：Antigravity (**Gemini Neon**) 负责架构规划、契约冻结、多轮决策与最终验证；代码编写、思路并排与侦察通过 `deepseek-worker` 技能经本地 Magpie 网关派发；独立审 `git diff` 与跑测验收由 **Gemini Helium** 执行并回流 Neon。
+- **角色分工**：Antigravity (**Gemini Neon** 旗舰架构 / **Gemini Helium** 日常主力，按需热切换) 负责架构规划、契约冻结、多轮决策与最终验证；代码编写、思路并排与侦察通过 `deepseek-worker` 技能经本地 Magpie 网关派发；独立审 `git diff` 与跑测验收由 **Gemini Helium** 执行并回流主控。
 - **基于实测的多模型路由**（KCORES + Artificial Analysis 交叉对齐）：
   - `quick`（`magpie/group/deepseek-v4.1-flash-1214`，`low`）：高速 Agent 侦察、工具探索、快修与批量单测（忌恐吓式提示词，写清 1→2→3 检查步骤）。
   - `backend` / `longctx`（`magpie/auto/kimi-k3.2-flash`，`high`/`medium`）：核心后端开发与 1M 长上下文通读（须跑测自修 + 硬审批 diff，防伪造截断注释）。
