@@ -128,6 +128,12 @@ Copy-Item -Recurse -Force .\* "$env:USERPROFILE\.gemini\config\skills\deepseek-w
 
 ### 2. 配置本地 Magpie 网关
 
+先从官方渠道安装并启动 **Magpie**：
+
+- **官网**：[usemagpie.ai](https://usemagpie.ai)
+- **桌面端 / 二进制下载**：[yetone/magpie-releases](https://github.com/yetone/magpie-releases)
+- **GitHub 仓库**：[yetone/magpie](https://github.com/yetone/magpie)
+
 确保本地 Magpie 网关监听在 `http://127.0.0.1:3425/v1`（可通过 `-MagpieBaseUrl` 覆盖），并能响应 `/v1/models` 返回当前可用模型列表。
 
 - **默认引擎（`agy.exe`）**：将本地 Magpie 模型映射写入 `%USERPROFILE%\.gemini\antigravity-cli\magpie-settings.json`（或在调用时通过 `-AgySettingsPath` 指定）。`dispatch.ps1` 会自动匹配 `<model>:<variant>` 键名并注入临时进程级 `GEMINI_API_KEY=magpie` 与 `GOOGLE_GEMINI_BASE_URL`。
