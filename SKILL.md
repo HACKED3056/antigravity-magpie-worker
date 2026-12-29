@@ -7,11 +7,12 @@ description: Dispatch multi-model Magpie workers (deepseek/kimi/kimi-pro/minimax
 
 通过 `scripts/dispatch.ps1` 调度本地 Magpie 多模型池：**`-Engine auto` 默认优先走轻量 `agy.exe --settings magpie-settings.json`**（零 OMO、零 Bun 崩溃、原生 `thinkingLevel`）；`-Mode omo` / `-Visible` / `-Engine opencode` 回落 `opencode run --pure` 且默认关闭无用 MCP（需时加 `-EnableMcp`），隔离目录 `%USERPROFILE%\.omo-ds`，绝不修改 `%USERPROFILE%\.omo\omo.jsonc`。
 
-## 一、三层闭环与进度面板
+## 一、三层闭环、自动派发与进度面板
 
-- **主控决策脑（Gemini Neon 旗舰 / Gemini Helium 日常主力，按需切换）**：每轮基于返回结果思考下一步方向、冻结公共契约、切分 `WriteScopes`，全程用 `update_steps` 展示实时任务面板。
+- **主控决策脑（Gemini Neon 旗舰 / Gemini Helium 日常主力，按需切换）**：每轮基于返回结果思考下一步方向、冻结公共契约、切分 `WriteScopes`。**并行派发多路模型时，`update_steps` 必须为每个模型泳道单独建 1 行进度项**（完成一路即打勾，实时可见）。
+- **自动派发阈值**：1–2 文件/<30 行/看图/浏览器 → 主控亲做；摸底 ≥3 文件、编写/重构 ≥3 文件或 >50 行、单测/前后端/审计 → 告知分工后自动调 `dispatch.ps1`；选型/疑难根因 → 自动 2–3 路 `-ReadOnly` 并排会诊；大型跨模块强联动 → 主动建议用户启用 `/swarm`。
 - **Magpie 多模型层（`dispatch.ps1`）**：执行只读侦察、多模型思路并排、分片施工与带 `-Session` 缓存返工。
-- **Gemini Helium（独立验收层）**：施工后审查完整 `git diff`、`ScopeCheck` 与真实测试输出，将**精炼结论与问题清单**回流给 **Gemini Neon** 拍板返工或交付。
+- **Gemini Helium（独立验收层）**：施工后审查完整 `git diff`、`ScopeCheck` 与真实测试输出，将**精炼结论与问题清单**回流主控拍板返工或交付。
 
 ## 二、Category 语义路由与思考强度（`-Variant`）
 
