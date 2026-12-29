@@ -1,0 +1,15 @@
+# Runtime ledger & logs
+ledger.jsonl
+*.log
+
+# Isolated worker / scratch directories
+.omo-ds/
+scratch/
+
+# Local secrets & temporary files
+.env
+*.tmp
+
+# OS metadata
+.DS_Store
+Thumbs.db
