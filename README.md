@@ -2,12 +2,26 @@
 
 > 面向 Antigravity（Gemini Neon / Helium）与本地 Magpie 多模型池的轻量级多模型协同编排器：通过 `dispatch.ps1` 以双引擎（默认 `agy.exe`、备选 `opencode --pure`）调度 DeepSeek、Kimi、MiniMax、GLM、Qwen 等异构模型，完成侦察、多模型思路并排、分片施工与独立验收闭环。
 
+## 这是什么？解决了什么问题？
+
+**一句话说人话**：你在用 Antigravity（Gemini）开发项目时，这个工具让 **Gemini 当总指挥和质检员**，自动把写代码、读长文档、做前端、查安全漏洞等具体活计，按各自特长分给本地网关里的 **DeepSeek / Kimi / MiniMax / GLM / Qwen** 并行干完，最后由独立验收员核对改动与测试后交付。
+
+| 以前用 AI 写代码的痛点 | 用上这套工作流后怎么解决 |
+| --- | --- |
+| **旗舰模型额度烧太快、成本高** | Gemini 只做规划、拆解与拍板，高频侦察/编码/单测下沉给国产高性价比模型（几美分一次） |
+| **单一模型容易钻牛角尖、自查有盲区** | 支持一键**多模型「思路并排」**并行出方案打擂，写完由不同模型与 Gemini Helium 交叉盲验 |
+| **多模型插件加载慢、上下文动辄 ~3 万 Token** | 双引擎轻量化瘦身（默认 `agy.exe`，备选 `opencode --pure` 关无用 MCP），基础输入 Token 直降 **47%–77%**，告别并发崩溃 |
+| **外部终端像黑盒、得人肉盯窗口传话** | 全程无头自动闭环，原生进度面板实时可见，大型项目支持 `/swarm` 共享留言板互通与独立副本隔离 |
+| **怕子模型乱改文件、卡死或偷懒写「代码省略」** | 内置写范围白名单、硬超时自动杀进程树（`ExitCode=124`）、空返回与伪造截断注释自动告警 |
+
 ## 核心特性
 
 - **双引擎架构**：`-Engine auto` 默认优先使用轻量 `agy.exe --settings magpie-settings.json`（Go 原生、零 OMO / 零 Bun 崩溃、原生 `thinkingLevel`）；`-Mode omo` / `-Visible` / `-Engine opencode` 自动回落 `opencode run --pure` 且默认关闭无用 MCP（需要时加 `-EnableMcp`）。
 - **三层协作闭环**：**Gemini Neon**（规划 / 契约冻结 / 多轮决策）→ **Magpie 多模型池**（`scripts/dispatch.ps1` 调度执行）→ **Gemini Helium**（独立验收 `git diff`、`ScopeCheck` 与真实测试）。
-- **实测路由与成本优化**：基于 KCORES + Artificial Analysis 交叉对齐 6 档语义路由，单次只读输入 Token 相比传统 OMO + 双 MCP 最高降低 **77.2%**。
-- **工程级护栏**：高价云端黑名单、模型精确存在性校验、双层超时看门狗、`WriteScopes` 范围检查、空返回拦截与占位截断注释扫描。
+- **多模型「思路并排」打擂**：复杂问题一键并行拉起异构模型（DeepSeek / Kimi / MiniMax / GLM）只读会诊出方案对比，避免单模型同源盲区。
+- **渐进式披露防上下文膨胀**：主技能入口仅 **50 行**，任务模板与 `/swarm` 手册按需加载，拒绝控制面“治理税”。
+- **进度透明 + `/swarm` 互通**：原生 `update_steps` 待办面板实时可见，大型项目通过 `/swarm` 留言板 `@` 协同与独立副本隔离。
+- **实测路由与工程级护栏**：基于 KCORES + Artificial Analysis 交叉对齐 6 档语义路由；内置黑名单拦截、模型精确存在性校验、双层超时看门狗、`WriteScopes` 边界检查、空返回拦截与占位截断注释扫描。
 
 ## 核心工作流
 
