@@ -240,7 +240,7 @@ class MagpieRuntime:
         self,
         task: str,
         workspace: str,
-        cli: str = "opencode",
+        cli: str = "auto",
         tier: str | None = None,
         model: str | None = None,
         effort: str = "",
@@ -290,6 +290,7 @@ class MagpieRuntime:
             lane_id=lane_id,
             depends_on=depends_on,
             allow_subdispatch=allow_subdispatch,
+            base_url=self.base_url,
             dry_run=dry_run,
         )
         self.ledger.record_start(
@@ -323,6 +324,8 @@ class MagpieRuntime:
             lines.append(f"depends_on: {', '.join(info['depends_on'])}")
         if route_notice:
             lines.append(f"route_notice: {route_notice}")
+        if info.get("cli_fallback_notice"):
+            lines.append(f"[cli-fallback-notice] {info['cli_fallback_notice']}")
         if overlaps:
             details = "; ".join(
                 f"{o['job_id']} ({', '.join(f'{a}<->{b}' for a, b in o['pairs'][:3])})"

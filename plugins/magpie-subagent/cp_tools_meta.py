@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 SERVER_NAME = "magpie-subagent-bridge"
-SERVER_VERSION = "1.5.0"
+SERVER_VERSION = "1.6.0"
 
 MCP_TOOLS: list[dict] = [
     {
@@ -67,7 +67,9 @@ MCP_TOOLS: list[dict] = [
         "description": (
             "DEFAULT preferred delegation tool: writes a structured task brief (.task.md) "
             "with execution contract header and 5-section .report.md acceptance contract, "
-            "opens a visible interactive Windows Terminal window running opencode or claude "
+            "opens a visible interactive Windows Terminal window running agy (default when installed "
+            "and configured with magpie-settings.json), falling back explicitly to opencode or claude "
+            "with a clear notice and never silently auto-downloading missing CLIs, "
             "with the prompt auto-injected so the user can watch live TUI progress and steer "
             "at any time, and writes completion status to .done.json for automatic ledger reconciliation."
         ),
@@ -76,12 +78,12 @@ MCP_TOOLS: list[dict] = [
             "properties": {
                 "task": {"type": "string", "description": "Full task specification, file scope, and acceptance criteria."},
                 "workspace": {"type": "string", "description": "Absolute workspace path."},
-                "cli": {"type": "string", "enum": ["opencode", "claude"], "default": "opencode", "description": "External interactive CLI to launch (default: opencode)."},
+                "cli": {"type": "string", "enum": ["auto", "agy", "opencode", "claude"], "default": "auto", "description": "External interactive CLI to launch: 'auto' (default: prefers agy.exe + magpie-settings.json, falls back to opencode/claude with explicit notice), or explicit 'agy'/'opencode'/'claude'. Never auto-downloads missing CLIs."},
                 "tier": {"type": "string", "description": "Optional tier (deep/standard/fast) to resolve model from tiers.json."},
-                "model": {"type": "string", "description": "Optional explicit model id (e.g. opencode-go/deepseek-v4.1-flash)."},
-                "effort": {"type": "string", "enum": ["minimal", "low", "medium", "high", "max"], "description": "Reasoning effort (passed as --effort to claude [cli-flag]; annotated for opencode [prompt-only])."},
+                "model": {"type": "string", "description": "Optional explicit model id (e.g. magpie/group/deepseek-v4.1-flash-1214)."},
+                "effort": {"type": "string", "enum": ["minimal", "low", "medium", "high", "max"], "description": "Reasoning effort (passed as --effort to agy/claude [cli-flag]; annotated for opencode [prompt-only])."},
                 "title": {"type": "string", "description": "Optional Windows Terminal tab title."},
-                "agent": {"type": "string", "description": "Optional agent name passed as --agent to opencode (e.g. oh-my-openagent agent)."},
+                "agent": {"type": "string", "description": "Optional agent name passed as --agent to agy or opencode."},
                 "write_scopes": {"type": "array", "items": {"type": "string"}, "description": "Allowed file or directory prefixes this window may modify (used for overlap warning and contract)."},
                 "lane_id": {"type": "string", "description": "Optional parallel lane identifier."},
                 "depends_on": {"type": "array", "items": {"type": "string"}, "description": "Optional list of upstream task_ids or lane_ids this task depends on."},

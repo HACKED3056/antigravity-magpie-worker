@@ -245,11 +245,11 @@ class TestContractAndVersions(unittest.TestCase):
             self.assertIn("Test-Path", ps1)
 
     def test_versions_and_removed_tools(self) -> None:
-        self.assertEqual(SERVER_VERSION, "1.5.0")
+        self.assertEqual(SERVER_VERSION, "1.6.0")
         plugin_json = json.loads((PLUGIN_DIR / "plugin.json").read_text(encoding="utf-8"))
-        self.assertEqual(plugin_json["version"], "1.5.0")
+        self.assertEqual(plugin_json["version"], "1.6.0")
         skill_md = (PLUGIN_DIR / "skills" / "magpie-delegate" / "SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("v1.5.0", skill_md)
+        self.assertIn("v1.6.0", skill_md)
 
         tool_names = {t["name"] for t in MCP_TOOLS}
         expected = {
@@ -263,6 +263,79 @@ class TestContractAndVersions(unittest.TestCase):
         self.assertEqual(tool_names, expected)
         for removed in ("magpie_panel", "magpie_app_snapshot", "magpie_app_save_config", "magpie_app_cancel_job", "magpie_delegate", "magpie_cancel"):
             self.assertNotIn(removed, tool_names)
+
+    def test_auto_prefers_agy_with_cli_flag_and_minimal_mapping(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp) / "ws"
+            jobs = Path(tmp) / "jobs"
+            ws.mkdir()
+            fake_agy = Path(tmp) / "agy.exe"
+            fake_agy.write_text("", encoding="utf-8")
+            fake_settings = Path(tmp) / "magpie-settings.json"
+            fake_settings.write_text("{}", encoding="utf-8")
+            with mock.patch.dict(
+                "os.environ",
+                {"MAGPIE_AGY_BIN": str(fake_agy), "MAGPIE_AGY_SETTINGS": str(fake_settings)},
+                clear=False,
+            ):
+                info = launch_external_window(
+                    jobs_dir=jobs,
+                    task="Run with agy",
+                    workspace=str(ws),
+                    cli="auto",
+                    model="magpie/group/deepseek-v4.1-flash-1214",
+                    effort="minimal",
+                    agent="coder",
+                    base_url="http://127.0.0.1:3425/v1",
+                    dry_run=True,
+                )
+            self.assertEqual(info["cli"], "agy")
+            self.assertEqual(info["effort_mode"], "cli-flag")
+            self.assertEqual(info["cli_fallback_notice"], "")
+            ps1 = Path(info["launcher_script"]).read_text(encoding="utf-8-sig")
+            for needle in ("GEMINI_API_KEY", "GOOGLE_GEMINI_BASE_URL", "'--settings'", "'--agent' 'coder'", "'--model'", "'--effort' 'low'", "'-i' $prompt"):
+                self.assertIn(needle, ps1)
+
+    def test_auto_falls_back_to_opencode_with_notice(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp) / "ws"
+            jobs = Path(tmp) / "jobs"
+            ws.mkdir()
+            fake_oc = Path(tmp) / "opencode.exe"
+            fake_oc.write_text("", encoding="utf-8")
+            missing_settings = Path(tmp) / "missing-magpie-settings.json"
+            with mock.patch.dict(
+                "os.environ",
+                {"MAGPIE_JOBS_DIR": str(jobs), "MAGPIE_AGY_SETTINGS": str(missing_settings), "MAGPIE_OPENCODE_BIN": str(fake_oc)},
+                clear=False,
+            ):
+                rt = MagpieRuntime()
+                with mock.patch("cp_launcher._find_cli_optional", side_effect=lambda c: str(fake_oc) if c == "opencode" else None):
+                    with mock.patch.object(rt, "fetch_models", return_value=["m1"]):
+                        out = rt.launch_window(task="fallback test", workspace=str(ws), cli="auto", model="m1", dry_run=True)
+            self.assertIn("cli: opencode", out)
+            self.assertIn("[cli-fallback-notice]", out)
+
+    def test_missing_clis_raise_manual_install_hint(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp) / "ws"
+            jobs = Path(tmp) / "jobs"
+            ws.mkdir()
+            missing_settings = Path(tmp) / "missing.json"
+            with mock.patch.dict("os.environ", {"MAGPIE_AGY_SETTINGS": str(missing_settings)}, clear=False):
+                with mock.patch("cp_launcher._find_cli_optional", return_value=None):
+                    with self.assertRaises(RuntimeError) as ctx_auto:
+                        launch_external_window(jobs_dir=jobs, task="t", workspace=str(ws), cli="auto", dry_run=False)
+                    self.assertIn("npm install -g opencode-ai", str(ctx_auto.exception))
+                    self.assertIn("已禁止静默自动下载", str(ctx_auto.exception))
+
+                    with self.assertRaises(RuntimeError) as ctx_agy:
+                        launch_external_window(jobs_dir=jobs, task="t", workspace=str(ws), cli="agy", dry_run=False)
+                    self.assertIn("magpie-settings.example.json", str(ctx_agy.exception))
+
+                    with self.assertRaises(RuntimeError) as ctx_oc:
+                        launch_external_window(jobs_dir=jobs, task="t", workspace=str(ws), cli="opencode", dry_run=False)
+                    self.assertIn("npm install -g opencode-ai", str(ctx_oc.exception))
 
 
 if __name__ == "__main__":

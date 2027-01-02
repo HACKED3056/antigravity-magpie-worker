@@ -1,6 +1,12 @@
-# magpie-subagent (v1.5.0)
+# magpie-subagent (v1.6.0)
 
-通过本地 **Magpie** OpenAI 兼容网关（`http://127.0.0.1:3425/v1`）编排外部交互式 CLI 窗口（`opencode` / `claude`）与单轮只读问答（`magpie_ask`），完整保留 Antigravity 原生 Google 登录与 Gemini 模型列表。
+通过本地 **Magpie** OpenAI 兼容网关（`http://127.0.0.1:3425/v1`）编排外部交互式 CLI 窗口（**默认优先 `agy.exe`**，缺失时透明回落 `opencode` / `claude`，绝不静默自动下载）与单轮只读问答（`magpie_ask`），完整保留 Antigravity 原生 Google 登录与 Gemini 模型列表。
+
+## v1.6.0 变更
+
+- **默认优先 `agy.exe`（`cli="auto"`）**：同时检测到 `agy.exe` 与 `magpie-settings.json` 时默认启动 Antigravity CLI（`--settings` + `-i` 交互注入 + 原生 `--effort` / `--agent`）。
+- **透明回落与缺失引导（禁静默下载）**：`agy.exe` 或 `magpie-settings.json` 缺失时，按 `opencode` → `claude` 顺序回落并在回执输出 `[cli-fallback-notice]`；若全部缺失或显式指定的 CLI 缺失，直接报错并给出手动安装与配置指引，绝不静默下载。
+- **`effort_mode` 更新**：`agy` 与 `claude` 均为 `cli-flag`（`agy` 自动将 `minimal` 映射为 `low`），`opencode` 为 `prompt-only`。
 
 ## v1.5.0 变更（瘦身 + DSH P0/P1 升级）
 

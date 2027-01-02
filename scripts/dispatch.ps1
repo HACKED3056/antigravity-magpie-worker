@@ -89,25 +89,44 @@ if ($availableIds -notcontains $requestedId) {
   exit 3
 }
 
-# Resolve execution engine (agy vs opencode) and binary
+# Resolve execution engine (agy vs opencode) and binary (no silent auto-download)
 $agyExe = $null
 $candidateAgy = Join-Path $env:LOCALAPPDATA "Programs\antigravity-cli\agy.exe"
 if (Test-Path -LiteralPath $candidateAgy) { $agyExe = $candidateAgy }
 else { $agyCmd = Get-Command agy -ErrorAction SilentlyContinue; if ($null -ne $agyCmd) { $agyExe = $agyCmd.Source } }
-$hasAgy = (-not [string]::IsNullOrWhiteSpace($agyExe)) -and (Test-Path -LiteralPath $AgySettingsPath)
+$hasAgyExe = -not [string]::IsNullOrWhiteSpace($agyExe)
+$hasAgyCfg = Test-Path -LiteralPath $AgySettingsPath
+$hasAgy = $hasAgyExe -and $hasAgyCfg
 if ($Engine -eq "auto") {
   if ($Mode -eq "omo" -or $Visible) { $effectiveEngine = "opencode" }
-  elseif ($hasAgy) { $effectiveEngine = "agy" } else { $effectiveEngine = "opencode" }
+  elseif ($hasAgy) { $effectiveEngine = "agy" }
+  else {
+    $why = @(); if (-not $hasAgyExe) { $why += "未找到 agy.exe" }; if (-not $hasAgyCfg) { $why += "未找到配置文件 $AgySettingsPath" }
+    [Console]::Error.WriteLine("[WARN] 默认 agy 不可用（$($why -join '；')），正在尝试回落到 opencode（未自动下载 CLI）。")
+    $effectiveEngine = "opencode"
+  }
 } else { $effectiveEngine = $Engine }
 
 $opencodeExe = $null
 if ($effectiveEngine -eq "agy") {
-  if (-not $hasAgy) { [Console]::Error.WriteLine("agy.exe or AgySettingsPath not found: $AgySettingsPath"); exit 2 }
+  if (-not $hasAgy) {
+    $why = @(); if (-not $hasAgyExe) { $why += "未找到 agy.exe" }; if (-not $hasAgyCfg) { $why += "未找到配置文件 $AgySettingsPath" }
+    [Console]::Error.WriteLine("BLOCKED (Exit 2): agy 引擎不可用（$($why -join '；')）。未自动下载任何 CLI。")
+    [Console]::Error.WriteLine("  1) 安装 Antigravity CLI（确保 agy.exe 在 %LOCALAPPDATA%\Programs\antigravity-cli\agy.exe 或 PATH 中）；")
+    [Console]::Error.WriteLine("  2) 准备 $AgySettingsPath（可参考 examples/magpie-settings.example.json）；")
+    [Console]::Error.WriteLine("  3) 或显式传 -Engine opencode（需先手动安装 OpenCode）。")
+    exit 2
+  }
 } else {
   $candidateExe = Join-Path $env:APPDATA "npm\node_modules\opencode-ai\bin\opencode.exe"
   if (Test-Path -LiteralPath $candidateExe) { $opencodeExe = $candidateExe }
   else { $cmd = Get-Command opencode -ErrorAction SilentlyContinue; if ($null -ne $cmd) { $opencodeExe = $cmd.Source } }
-  if ([string]::IsNullOrWhiteSpace($opencodeExe)) { [Console]::Error.WriteLine("opencode.exe not found in APPDATA or PATH."); exit 2 }
+  if ([string]::IsNullOrWhiteSpace($opencodeExe)) {
+    [Console]::Error.WriteLine("BLOCKED (Exit 2): 未找到 opencode.exe（且未自动下载任何 CLI）。请选择以下任一方式手动准备：")
+    [Console]::Error.WriteLine("  1) 首选（默认）：安装 Antigravity CLI (agy.exe) 并配置 $AgySettingsPath（参考 examples/magpie-settings.example.json）；")
+    [Console]::Error.WriteLine("  2) 备选：手动运行 npm install -g opencode-ai 后重试。")
+    exit 2
+  }
 }
 if ([string]::IsNullOrWhiteSpace($Agent)) { if ($Mode -eq "omo") { $Agent = "sisyphus" } else { $Agent = "DeepSeek" } }
 

@@ -1,6 +1,6 @@
 # magpie-subagent verification map
 
-本目录是验证与排障 `magpie-subagent` v1.5.0 的维护源。排查 Bug 或验收变更前先读本索引，再按对应功能卡片的 `Source entry points` 与 `Driving it` 定位和验证。
+本目录是验证与排障 `magpie-subagent` v1.6.0 的维护源。排查 Bug 或验收变更前先读本索引，再按对应功能卡片的 `Source entry points` 与 `Driving it` 定位和验证。
 
 ## Baseline preconditions
 

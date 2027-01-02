@@ -1,10 +1,10 @@
 {
   "name": "magpie-subagent",
   "displayName": "Magpie Subagent (DeepSeek)",
-  "description": "通过本地 Magpie OpenAI 兼容网关启动可见原生 OpenCode / Claude 外部窗口执行委派任务，保留 magpie_ask 单轮只读问答、三档路由、.done.json 自动对账台账与 write_scopes 重叠检测。",
-  "version": "1.5.0",
+  "description": "通过本地 Magpie OpenAI 兼容网关启动可见原生 Antigravity CLI（agy.exe，默认优先）/ OpenCode / Claude 外部窗口执行委派任务；缺失 agy 时透明回落并给出手动安装指引，绝不静默下载。保留 magpie_ask 单轮只读问答、三档路由、.done.json 自动对账台账与 write_scopes 重叠检测。",
+  "version": "1.6.0",
   "suggestedPrompts": [
-    "使用 /magpie-delegate 写好任务书并用原生 OpenCode 窗口启动执行，完成后让 Gemini Helium 验收",
+    "使用 /magpie-delegate 写好任务书并用默认 agy 窗口启动执行，完成后让 Gemini Helium 验收",
     "查看 Magpie 三档路由配置（magpie_tier）与可用模型（magpie_list_models）",
     "查看 Magpie 派发台账（magpie_ledger）复盘最近的外部窗口任务"
   ]

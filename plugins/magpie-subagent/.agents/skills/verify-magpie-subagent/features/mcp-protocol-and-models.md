@@ -4,7 +4,7 @@
 
 ## Sub-features
 
-- `mcp-handshake`：返回协议版本、`magpie-subagent-bridge`、`1.5.0` 与 6 个注册工具。
+- `mcp-handshake`：返回协议版本、`magpie-subagent-bridge`、`1.6.0` 与 6 个注册工具。
 - `models-list`：从 `MAGPIE_BASE_URL/models` 拉取并缓存（60s TTL）可用模型，支持 `query` 子串过滤与 `refresh`。
 - `tier-crud`：支持 `magpie_tier` 的 `get`/`set`/`clear` 操作并持久化到 `tiers.json`。
 
@@ -29,7 +29,7 @@ Preconditions:
 - 已设置隔离的 `$env:MAGPIE_JOBS_DIR`（位于 `$env:TEMP`）。
 - `Doctor` 检查通过。
 
-- **协议握手与工具清单**：通过管道发送 `initialize`、`ping`、`tools/list` 给 `python server.py`；退出码为 `0`，输出 3 行 JSON，`serverInfo.version` 为 `"1.5.0"`，工具名精确包含 `magpie_list_models`、`magpie_tier`、`magpie_ledger`、`magpie_ask`、`magpie_launch_window`、`magpie_status`。
+- **协议握手与工具清单**：通过管道发送 `initialize`、`ping`、`tools/list` 给 `python server.py`；退出码为 `0`，输出 3 行 JSON，`serverInfo.version` 为 `"1.6.0"`，工具名精确包含 `magpie_list_models`、`magpie_tier`、`magpie_ledger`、`magpie_ask`、`magpie_launch_window`、`magpie_status`。
 - **三档配置回归**：在插件目录运行 `python -m unittest discover -s tests -p "test_*.py" -v`；退出码为 `0`，路由相关测试全部 `OK`。
 - **Proof.** 将 JSON-RPC 原始输出与 `unittest` 输出保存至 `$env:TEMP\verify-magpie-subagent-evidence-<runId>\mcp-protocol.txt`。
 

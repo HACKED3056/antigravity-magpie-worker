@@ -1,6 +1,8 @@
-"""Launch an interactive external CLI agent (opencode / claude) in a visible
-Windows Terminal window with an injected task brief and structured 5-section
-report contract.
+"""Launch an interactive external CLI agent (agy / opencode / claude) in a
+visible Windows Terminal window with an injected task brief and structured
+5-section report contract. Defaults to `agy` (Antigravity CLI) when available
+and configured, falls back transparently to `opencode` / `claude` with a clear
+notice, and never silently auto-downloads missing CLIs.
 """
 
 from __future__ import annotations
@@ -14,12 +16,30 @@ from pathlib import Path
 from typing import Any
 
 
-def _find_cli(cli: str) -> str:
-    cli_low = cli.strip().lower()
-    if cli_low == "opencode":
+def _find_agy_settings() -> Path:
+    custom = os.environ.get("MAGPIE_AGY_SETTINGS", "").strip()
+    if custom:
+        return Path(custom).expanduser()
+    return Path.home() / ".gemini" / "antigravity-cli" / "magpie-settings.json"
+
+
+def _find_cli_optional(cli_name: str) -> str | None:
+    if cli_name == "agy":
+        custom = os.environ.get("MAGPIE_AGY_BIN", "").strip()
+        if custom:
+            return custom if Path(custom).is_file() else None
+        local_bin = Path.home() / "AppData" / "Local" / "Programs" / "antigravity-cli" / "agy.exe"
+        if local_bin.is_file():
+            return str(local_bin)
+        for cand in ("agy.exe", "agy.cmd", "agy"):
+            found = shutil.which(cand)
+            if found:
+                return found
+        return None
+    if cli_name == "opencode":
         custom = os.environ.get("MAGPIE_OPENCODE_BIN", "").strip()
         if custom:
-            return custom
+            return custom if Path(custom).is_file() else None
         npm_native = Path.home() / "AppData" / "Roaming" / "npm" / "node_modules" / "opencode-ai" / "bin" / "opencode.exe"
         if npm_native.is_file():
             return str(npm_native)
@@ -27,17 +47,87 @@ def _find_cli(cli: str) -> str:
             found = shutil.which(cand)
             if found:
                 return found
-        raise RuntimeError("opencode CLI not found in PATH.")
-    if cli_low == "claude":
+        return None
+    if cli_name == "claude":
         custom = os.environ.get("MAGPIE_CLAUDE_BIN", "").strip()
         if custom:
-            return custom
+            return custom if Path(custom).is_file() else None
         for cand in ("claude.exe", "claude.cmd", "claude.ps1", "claude"):
             found = shutil.which(cand)
             if found:
                 return found
-        raise RuntimeError("claude CLI not found in PATH.")
-    raise ValueError(f"Unsupported cli '{cli}'. Expected 'opencode' or 'claude'.")
+        return None
+    return None
+
+
+def _cli_install_hint(kind: str, settings_path: Path | None = None) -> str:
+    sp = str(settings_path or _find_agy_settings())
+    if kind == "agy":
+        return (
+            "未自动下载或修改任何 CLI。启用默认 agy 引擎：\n"
+            "  1. 安装 Antigravity CLI（确保 agy.exe 在 %LOCALAPPDATA%\\Programs\\antigravity-cli\\agy.exe 或 PATH 中）；\n"
+            f"  2. 准备 Magpie 映射配置：{sp}（可参考仓库 examples/magpie-settings.example.json）。"
+        )
+    if kind == "opencode":
+        return "未自动下载 CLI。如需使用 opencode 备选，请手动运行：npm install -g opencode-ai"
+    if kind == "claude":
+        return "未自动下载 CLI。如需使用 claude 备选，请手动运行：npm install -g @anthropic-ai/claude-code"
+    return (
+        "未检测到任何可用的外部 CLI（已禁止静默自动下载）：\n"
+        f"  - 首选（默认）安装 Antigravity CLI (agy.exe) 并配置 {sp}（参考 examples/magpie-settings.example.json）；\n"
+        "  - 备选手动安装 OpenCode：npm install -g opencode-ai\n"
+        "  - 备选手动安装 Claude Code：npm install -g @anthropic-ai/claude-code"
+    )
+
+
+def resolve_cli(cli: str = "auto", dry_run: bool = False) -> tuple[str, str, str, str]:
+    """Return (effective_cli, cli_bin, agy_settings_path, fallback_notice)."""
+    req = str(cli or "auto").strip().lower()
+    if req not in ("auto", "agy", "opencode", "claude"):
+        raise ValueError(f"Unsupported cli '{cli}'. Expected 'auto', 'agy', 'opencode', or 'claude'.")
+
+    settings_path = _find_agy_settings()
+    settings_ok = settings_path.is_file()
+    agy_bin = _find_cli_optional("agy")
+    agy_missing: list[str] = []
+    if not agy_bin:
+        agy_missing.append("未找到 agy.exe")
+    if not settings_ok:
+        agy_missing.append(f"未找到配置文件 {settings_path}")
+
+    if req == "auto":
+        if agy_bin and settings_ok:
+            return ("agy", agy_bin, str(settings_path), "")
+        reason = "；".join(agy_missing)
+        for fallback in ("opencode", "claude"):
+            fb_bin = _find_cli_optional(fallback)
+            if fb_bin:
+                notice = (
+                    f"默认 agy 不可用（{reason}），已显式回落到 {fallback}；"
+                    f"未自动下载 CLI。如需启用 agy，请先安装 agy.exe 并配置 {settings_path}。"
+                )
+                return (fallback, fb_bin, "", notice)
+        if dry_run:
+            return ("agy", "agy", str(settings_path), f"dry-run fallback: {reason}")
+        raise RuntimeError(f"无可用外部 CLI（默认 agy：{reason}）。\n{_cli_install_hint('all', settings_path)}")
+
+    if req == "agy":
+        if agy_bin and settings_ok:
+            return ("agy", agy_bin, str(settings_path), "")
+        if dry_run:
+            return ("agy", agy_bin or "agy", str(settings_path), f"dry-run: {'；'.join(agy_missing)}")
+        raise RuntimeError(
+            f"指定 cli='agy' 但当前不可用（{'；'.join(agy_missing)}）。\n"
+            f"{_cli_install_hint('agy', settings_path)}\n"
+            "  或者显式改传 cli='auto' / cli='opencode' / cli='claude'。"
+        )
+
+    cli_bin = _find_cli_optional(req)
+    if cli_bin:
+        return (req, cli_bin, "", "")
+    if dry_run:
+        return (req, req, "", f"dry-run: 未找到 {req}")
+    raise RuntimeError(f"指定 cli='{req}' 但未找到可执行文件。\n{_cli_install_hint(req, settings_path)}")
 
 
 def _ps_quote(value: str) -> str:
@@ -58,7 +148,7 @@ def _clean_list(items: list[str] | None) -> list[str]:
 def _compute_effort_mode(cli_name: str, effort: str) -> str:
     if not effort:
         return "default"
-    if cli_name == "claude":
+    if cli_name in ("agy", "claude"):
         return "cli-flag"
     if cli_name == "opencode":
         return "prompt-only"
@@ -78,6 +168,8 @@ def _build_launch_ps1(
     task_file: Path,
     report_file: Path,
     done_file: Path,
+    agy_settings: str = "",
+    base_url: str = "",
 ) -> str:
     effort_note = f"（建议思考强度：{effort}，mode={effort_mode}；若是明确执行任务请直接落地，避免过度发散）" if effort else ""
     injected_prompt = (
@@ -98,7 +190,25 @@ def _build_launch_ps1(
         "Write-Host ''",
     ]
 
-    if cli == "opencode":
+    if cli == "agy":
+        gemini_base = (base_url or "http://127.0.0.1:3425/v1").rstrip("/")
+        if gemini_base.endswith("/v1"):
+            gemini_base = gemini_base[:-3]
+        lines.append("$env:GEMINI_API_KEY = 'magpie'")
+        lines.append(f"$env:GOOGLE_GEMINI_BASE_URL = {_ps_quote(gemini_base)}")
+        args_list: list[str] = []
+        if agy_settings:
+            args_list += ["'--settings'", _ps_quote(agy_settings)]
+        if agent:
+            args_list += ["'--agent'", _ps_quote(agent)]
+        if model:
+            args_list += ["'--model'", _ps_quote(model)]
+        if effort:
+            agy_effort = "low" if effort == "minimal" else effort
+            args_list += ["'--effort'", _ps_quote(agy_effort)]
+        args_list += ["'-i'", "$prompt"]
+        lines.append(f"& $cliBin {' '.join(args_list)}")
+    elif cli == "opencode":
         if effort:
             lines.append(f"Write-Host 'Tip: 建议思考强度={effort} ({effort_mode}；OpenCode TUI 可在底栏按需切换 variant)' -ForegroundColor Yellow")
         args_list = [_ps_quote(str(workspace))]
@@ -159,7 +269,7 @@ def _build_task_doc(
     scopes_str = ", ".join(f"`{s}`" for s in write_scopes) if write_scopes else "`(未显式限制)`"
     deps_str = ", ".join(f"`{d}`" for d in depends_on) if depends_on else "`(无)`"
     if allow_subdispatch is True:
-        subdispatch_str = "`允许`（可按需在写范围边界内进行 L2 二层派发，如 `oh-my-openagent`）"
+        subdispatch_str = "`允许`（可按需在写范围边界内进行 L2 二层派发）"
     elif allow_subdispatch is False:
         subdispatch_str = "`禁止`（请直接在当前窗口完成，不要再派发子代理）"
     else:
@@ -197,7 +307,7 @@ def launch_external_window(
     jobs_dir: Path,
     task: str,
     workspace: str,
-    cli: str = "opencode",
+    cli: str = "auto",
     model: str = "",
     effort: str = "",
     title: str = "",
@@ -206,6 +316,7 @@ def launch_external_window(
     lane_id: str = "",
     depends_on: list[str] | None = None,
     allow_subdispatch: bool | None = None,
+    base_url: str = "",
     dry_run: bool = False,
 ) -> dict[str, Any]:
     task = str(task or "").strip()
@@ -215,19 +326,12 @@ def launch_external_window(
     if not ws.is_dir():
         raise ValueError(f"Workspace directory does not exist: {ws}")
 
-    cli_name = str(cli or "opencode").strip().lower()
-    if cli_name not in ("opencode", "claude"):
-        raise ValueError(f"Unsupported cli '{cli}'. Expected 'opencode' or 'claude'.")
-    try:
-        cli_bin = _find_cli(cli_name)
-    except RuntimeError:
-        if not dry_run:
-            raise
-        cli_bin = cli_name
+    cli_requested = str(cli or "auto").strip().lower()
+    cli_name, cli_bin, agy_settings, fallback_notice = resolve_cli(cli_requested, dry_run=dry_run)
 
     prefix = os.environ.get("MAGPIE_OPENCODE_PREFIX", "").strip()
     eff_model = str(model or "").strip()
-    if cli_name == "opencode" and eff_model and prefix and not eff_model.startswith(prefix):
+    if cli_name in ("agy", "opencode") and eff_model and prefix and not eff_model.startswith(prefix):
         eff_model = f"{prefix}{eff_model}"
 
     eff_agent = str(agent or "").strip()
@@ -274,6 +378,8 @@ def launch_external_window(
         task_file=task_file,
         report_file=report_file,
         done_file=done_file,
+        agy_settings=agy_settings,
+        base_url=base_url,
     )
     # UTF-8 with BOM so Windows PowerShell 5.1 reads Chinese reliably
     ps1_file.write_text(ps1_content, encoding="utf-8-sig")
@@ -282,29 +388,12 @@ def launch_external_window(
     wt_bin = shutil.which("wt.exe") or shutil.which("wt")
     if wt_bin:
         launch_cmd = [
-            wt_bin,
-            "new-tab",
-            "--title",
-            win_title,
-            "-d",
-            str(ws),
-            "powershell.exe",
-            "-NoExit",
-            "-NoProfile",
-            "-ExecutionPolicy",
-            "Bypass",
-            "-File",
-            str(ps1_file),
+            wt_bin, "new-tab", "--title", win_title, "-d", str(ws),
+            "powershell.exe", "-NoExit", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ps1_file),
         ]
     else:
         launch_cmd = [
-            "powershell.exe",
-            "-NoExit",
-            "-NoProfile",
-            "-ExecutionPolicy",
-            "Bypass",
-            "-File",
-            str(ps1_file),
+            "powershell.exe", "-NoExit", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ps1_file),
         ]
 
     if not dry_run:
@@ -314,6 +403,9 @@ def launch_external_window(
     return {
         "task_id": task_id,
         "cli": cli_name,
+        "cli_requested": cli_requested,
+        "cli_fallback_notice": fallback_notice,
+        "agy_settings": agy_settings,
         "agent": eff_agent,
         "model": eff_model or "(default)",
         "effort": eff_effort or "(default)",

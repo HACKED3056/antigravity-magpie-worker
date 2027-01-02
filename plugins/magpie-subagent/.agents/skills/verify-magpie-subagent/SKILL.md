@@ -1,7 +1,7 @@
 ---
 name: verify-magpie-subagent
 description: >-
-  Verify magpie-subagent v1.5.0 (MCP stdio bridge + Windows Terminal launcher +
+  Verify magpie-subagent v1.6.0 (MCP stdio bridge + Windows Terminal launcher +
   ledger reconciliation) using isolated temp directories, stdlib unittest, and
   read-only JSON-RPC probes. Use when diagnosing, testing, or proving changes to
   magpie-subagent.
@@ -26,7 +26,7 @@ description: >-
   ) -join "`n"
   $reqs | python "$plugin\server.py"
   ```
-- 就绪判据：退出码 `0`，返回 3 行 JSON-RPC，`serverInfo.version == "1.5.0"`，且 `tools/list` 含全部 6 个工具。
+- 就绪判据：退出码 `0`，返回 3 行 JSON-RPC，`serverInfo.version == "1.6.0"`，且 `tools/list` 含全部 6 个工具。
 
 ## Doctor
 - 只读健康检查（检查 Python、插件目录、语法与版本号，不碰真实台账）：
@@ -34,7 +34,7 @@ description: >-
   $plugin = "$env:USERPROFILE\.gemini\config\plugins\magpie-subagent"
   python --version; python -c "import sys; sys.path.insert(0, r'$plugin'); import cp_tools_meta as m; print(m.SERVER_NAME, m.SERVER_VERSION, len(m.MCP_TOOLS), [t['name'] for t in m.MCP_TOOLS])"
   ```
-- 通过标准：Python 3.10+，输出 `magpie-subagent-bridge 1.5.0 6 [...]`，退出码 `0`。
+- 通过标准：Python 3.10+，输出 `magpie-subagent-bridge 1.6.0 6 [...]`，退出码 `0`。
 
 ## Drive
 - **协议层**：通过 PowerShell 管道向 `python server.py` 发送 JSON-RPC 行（带临时 `MAGPIE_JOBS_DIR`）。

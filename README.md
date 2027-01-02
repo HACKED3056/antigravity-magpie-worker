@@ -7,7 +7,7 @@
 | 组件 | 路径 | 职责 |
 | --- | --- | --- |
 | **无头多模型编排器（`deepseek-worker`）** | 根目录 (`SKILL.md`, `scripts/`, `references/`) | 默认 `agy.exe` + 备选 `opencode --pure` 双引擎调度；模板 A–K（含 `arena` 合成、`blast-radius`、`interrogate`、`comment-sicko`）与 `hygiene-playbook.md`（`grill`/`prove-it`/`tidy`/`checkup`/`unslop`/`reflect`）；内置 `guardrails.ps1`、`checkup.ps1` 与 `install-size-hook.ps1` |
-| **可见原生窗口 MCP 插件（`magpie-subagent` v1.5.0）** | [plugins/magpie-subagent/](plugins/magpie-subagent/) | 通过 MCP stdio 桥接器在可见 Windows Terminal 窗口启动 `opencode` / `claude`，带 `.task.md` 契约头、5 段式 `.report.md`、`.done.json` 自动对账、`write_scopes` 重叠告警与一键 `install.ps1` |
+| **可见原生窗口 MCP 插件（`magpie-subagent` v1.6.0）** | [plugins/magpie-subagent/](plugins/magpie-subagent/) | 默认优先启动 **`agy.exe`**（须配合 `magpie-settings.json`），缺失时显式回落 `opencode` / `claude` 并提示 `[cli-fallback-notice]`（**绝不静默下载 CLI**）；带 `.task.md` 契约头、5 段式 `.report.md`、`.done.json` 自动对账、`write_scopes` 重叠告警与一键 `install.ps1` |
 | **功能地图与实证验收（`verify-map`）** | [skills/verify-map/](skills/verify-map/) | 为项目生成并保鲜 `.agents/skills/verify-<app>/` 功能地图（含 `Source entry points` 秒定位源码 + `Launch/Doctor/Drive/Evidence/Cleanup` 实跑闭环），并在新项目 `docs/PRD.md` 与 `/goal` 中默认纳入；内置 `magpie-subagent` 试点功能地图 |
 
 ## 这是什么？解决了什么问题？
@@ -141,11 +141,11 @@ New-Item -ItemType Directory -Force -Path "$vmDest\references" | Out-Null
 Copy-Item -Force .\skills\verify-map\SKILL.md "$vmDest\SKILL.md"
 Copy-Item -Force .\skills\verify-map\references\* "$vmDest\references\"
 
-# 3) 可见原生窗口 MCP 插件 (magpie-subagent v1.5.0)
+# 3) 可见原生窗口 MCP 插件 (magpie-subagent v1.6.0，安装结束附只读 CLI 预检)
 powershell -NoProfile -ExecutionPolicy Bypass -File .\plugins\magpie-subagent\install.ps1
 ```
 
-> `scripts/dispatch.ps1` 默认使用 `%USERPROFILE%\.gemini\config\skills\deepseek-worker\ledger.jsonl` 记录派发台账；`install.ps1` 会自动生成本机专属的 `mcp_config.json`。
+> **CLI 前置与不静默下载原则**：无头调度器与可见窗口插件均**默认优先走 `agy.exe`**；若本机未安装 `agy.exe` 或缺少 `%USERPROFILE%\.gemini\antigravity-cli\magpie-settings.json`（可参考 [examples/magpie-settings.example.json](examples/magpie-settings.example.json) 复制），会自动提示缺失项并尝试回落到 `opencode` / `claude`；若备选 CLI 也缺失，只打印手动安装命令（如 `npm install -g opencode-ai`），**绝不静默自动下载任何 CLI**。
 
 ### 2. 配置本地 Magpie 网关
 
@@ -235,7 +235,8 @@ antigravity-magpie-worker/
 ├── docs/
 │   └── workflow.md                        # 完整分层工作流图、路由与基准文档
 ├── examples/
-│   └── GEMINI.md                          # 可合并到全局规则的协作约定示例
+│   ├── GEMINI.md                          # 可合并到全局规则的协作约定示例
+│   └── magpie-settings.example.json       # agy.exe 连接本地 Magpie 的最小示例配置
 ├── skills/
 │   └── verify-map/                        # 功能地图与实证验收技能
 │       ├── SKILL.md
@@ -263,8 +264,9 @@ antigravity-magpie-worker/
 - [references/hygiene-playbook.md](references/hygiene-playbook.md) — 工程卫生、`unslop` 文字去 AI 腔与 `reflect` 经验审批入库
 - [references/swarm-playbook.md](references/swarm-playbook.md) — 大型跨模块 `/swarm` 协同手册
 - [skills/verify-map/SKILL.md](skills/verify-map/SKILL.md) — 项目功能地图生成、巡检与排障技能
-- [plugins/magpie-subagent/README.md](plugins/magpie-subagent/README.md) — `magpie-subagent` v1.5.0 插件说明
+- [plugins/magpie-subagent/README.md](plugins/magpie-subagent/README.md) — `magpie-subagent` v1.6.0 插件说明
 - [examples/GEMINI.md](examples/GEMINI.md) — 全局协作规则示例
+- [examples/magpie-settings.example.json](examples/magpie-settings.example.json) — `agy.exe` Magpie 映射示例配置
 - [LICENSE](LICENSE) — MIT 开源协议
 
 ## 许可证

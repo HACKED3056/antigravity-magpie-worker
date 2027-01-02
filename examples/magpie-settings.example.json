@@ -1,0 +1,52 @@
+{
+  "customModelsConfig": {
+    "customModels": {
+      "magpie/group/deepseek-v4.1-flash-1214": {
+        "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+        "maxTokens": 1048576,
+        "modelName": "group/deepseek-v4.1-flash-1214"
+      },
+      "magpie/group/deepseek-v4.1-flash-1214:low": {
+        "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+        "maxTokens": 1048576,
+        "modelName": "group/deepseek-v4.1-flash-1214",
+        "thinkingLevel": "low"
+      },
+      "magpie/auto/kimi-k3.2-flash": {
+        "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+        "maxTokens": 1048576,
+        "modelName": "auto/kimi-k3.2-flash"
+      },
+      "magpie/auto/kimi-k3.2-flash:high": {
+        "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+        "maxTokens": 1048576,
+        "modelName": "auto/kimi-k3.2-flash",
+        "thinkingLevel": "high"
+      },
+      "magpie/auto/kimi-k3.1-pro": {
+        "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+        "maxTokens": 1048576,
+        "modelName": "auto/kimi-k3.1-pro",
+        "thinkingLevel": "high"
+      },
+      "magpie/auto/minimax-m4": {
+        "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+        "maxTokens": 1048576,
+        "modelName": "auto/minimax-m4",
+        "thinkingLevel": "medium"
+      },
+      "magpie/auto/glm-5.4": {
+        "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+        "maxTokens": 1048576,
+        "modelName": "auto/glm-5.4",
+        "thinkingLevel": "high"
+      },
+      "magpie/group/qwen4-max": {
+        "apiProvider": "API_PROVIDER_GOOGLE_GEMINI",
+        "maxTokens": 1048576,
+        "modelName": "group/qwen4-max",
+        "thinkingLevel": "high"
+      }
+    }
+  }
+}

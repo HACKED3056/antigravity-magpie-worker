@@ -8,12 +8,12 @@ description: >-
   in Gemini).
 ---
 
-# Magpie Subagent Control Plane & Delegation Workflow (v1.5.0)
+# Magpie Subagent Control Plane & Delegation Workflow (v1.6.0)
 
 ## 三层分工（成本与上下文最小化）
 
 1. **主 `Gemini Neon`（规划层）**：需求讨论、架构设计、拆分 `write_scopes` / `lane_id` / `depends_on`、审阅最终验收摘要并决策下一步。
-2. **外部窗口 `opencode` / `claude`（执行层，均走 Magpie）**：通过 `magpie_launch_window` 在可见原生终端窗口中执行具体实现。思考强度（`effort`）由 Agent 根据任务类型显式指定（`claude` 走 `cli-flag`，`opencode` 走 `prompt-only`），支持 `oh-my-openagent` 等 L2 二层派发（可通过 `agent` 与 `allow_subdispatch` 控制）。
+2. **外部窗口 `agy`（默认）/ `opencode` / `claude`（执行层，均走 Magpie）**：通过 `magpie_launch_window`（默认 `cli="auto"`）在可见原生终端窗口中执行具体实现。默认优先检测并启动 `agy.exe`（须同时存在 `magpie-settings.json`），缺失时显式回落到 `opencode` / `claude` 并提示 `[cli-fallback-notice]`；**绝不静默自动下载 CLI**，全部缺失时直接返回手动安装/配置指引。思考强度（`effort`）由 Agent 根据任务类型显式指定（`agy` / `claude` 走 `cli-flag`，`opencode` 走 `prompt-only`）。
 3. **`Gemini Helium` 子代理（验收层）**：返回后负责读取 `.report.md`、检查 `git diff`、核对 `write_scopes` 并运行测试/构建，仅在发现架构问题或需进入下一阶段时上报主 `Gemini Neon`。
 
 ## Tool Overview
@@ -44,4 +44,4 @@ description: >-
 3. **Verify (`Gemini Helium`)**：用户喊「验收」后，调用 `invoke_subagent`（`TypeName: "self"`，`Role: "Helium Verifier"`；常规代码+测试验收用 `Model: "Gemini Helium (Medium)"`，纯跑测核对清单用 `Model: "Gemini Helium (Low)"`）核对 `.report.md` 5 段式内容、`write_scopes`、`git diff` 与测试结果，仅将精炼结论带回主 `Gemini Neon`。若目标工作区存在功能地图（`.agents/skills/verify-*/features/README.md` 或 `docs/feature-map/README.md`），先读对应功能卡片（`Source entry points` / `Driving it` / `Gotchas`）核对受影响的用户入口，并严格区分「地图漂移」与「产品回归」（严禁改地图掩盖 Bug）。
 4. **安全约束**：禁止将 API Key 或敏感凭证写入 `.task.md` 或 `prompt`。
 
-*(注：本地 `oh-my-openagent` 已在 `%USERPROFILE%\.config\opencode\oh-my-openagent.json` 配置分档 Magpie 路由，L1/L2 子代理均直接走 `magpie/`，无需额外干预。)*
+*(注：使用 `opencode` 备选且装有 `oh-my-openagent` 时，本地配置位于 `%USERPROFILE%\.config\opencode\oh-my-openagent.json`，L1/L2 子代理均直接走 `magpie/`，无需额外干预。)*
