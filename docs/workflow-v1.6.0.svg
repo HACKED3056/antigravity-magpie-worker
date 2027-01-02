@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 568" width="960" height="568" role="img" aria-label="Antigravity x Magpie v1.6.0 工作流总览">
+  <defs>
+    <marker id="arrow-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8" />
+    </marker>
+    <marker id="arrow-primary" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#60a5fa" />
+    </marker>
+    <style>
+      text { font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", system-ui, sans-serif; }
+      .header { font-size: 16px; font-weight: 700; fill: #f8fafc; }
+      .title { font-size: 13.5px; font-weight: 700; fill: #f1f5f9; }
+      .sub { font-size: 12.5px; font-weight: 600; fill: #e2e8f0; }
+      .body { font-size: 12px; fill: #94a3b8; }
+      .accent { font-size: 12px; font-weight: 600; fill: #e2e8f0; }
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="960" height="568" rx="14" fill="#0f172a" />
+  <text x="20" y="24" class="header">Antigravity × Magpie v1.6.0 工作流总览</text>
+  <g transform="translate(0, 22)">
+    <!-- Row 1: Phase 0 -->
+    <rect x="12" y="10" width="292" height="102" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8" />
+    <text x="24" y="33" class="title">Phase 0 · 澄清与立项 (Neon / Helium)</text>
+    <text x="24" y="56" class="body">• 模糊需求 ≤3 问 → docs/PRD.md</text>
+    <text x="24" y="76" class="body">• 自动纳入 verify-map + 可复制 /goal</text>
+    <text x="24" y="96" class="body">• 老项目排障先查功能地图秒定位</text>
+
+    <line x1="304" y1="61" x2="328" y2="61" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arrow-muted)" />
+
+    <!-- Row 1: Phase 1 -->
+    <rect x="332" y="10" width="616" height="102" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="1.8" />
+    <text x="344" y="33" class="title">Phase 1 · 自动分流（亲做 / 只读侦察 / 并排会诊）</text>
+
+    <rect x="344" y="46" width="182" height="56" rx="7" fill="#0f172a" stroke="#334155" stroke-width="1" />
+    <text x="356" y="68" class="sub">主控亲做</text>
+    <text x="356" y="89" class="body">1-2 文件 · &lt;30 行 · 浏览器</text>
+
+    <rect x="538" y="46" width="190" height="56" rx="7" fill="#0f172a" stroke="#334155" stroke-width="1" />
+    <text x="550" y="68" class="sub">只读摸底 (-ReadOnly)</text>
+    <text x="550" y="89" class="body">≥3 文件自动派 quick 侦察</text>
+
+    <rect x="740" y="46" width="196" height="56" rx="7" fill="#0f172a" stroke="#334155" stroke-width="1" />
+    <text x="752" y="68" class="sub">并排会诊 (arena)</text>
+    <text x="752" y="89" class="body">Base → 交叉打分 → 嫁接</text>
+
+    <!-- Connector P1 -> P2 -->
+    <line x1="480" y1="112" x2="480" y2="133" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arrow-muted)" />
+
+    <!-- Row 2: Phase 2 -->
+    <rect x="12" y="136" width="936" height="176" rx="10" fill="#1e293b" stroke="#a78bfa" stroke-width="1.8" stroke-dasharray="6 4" />
+    <text x="24" y="159" class="title">Phase 2 · 执行施工（全链路默认优先 agy.exe → 缺失显式回落 opencode / claude · 绝不静默下载 CLI）</text>
+
+    <rect x="24" y="172" width="346" height="128" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.1" />
+    <text x="36" y="195" class="sub">路径 A · 无头直派 (dispatch.ps1)</text>
+    <text x="36" y="219" class="body">• 6 档池：quick / backend / longctx</text>
+    <text x="36" y="238" class="body">  frontend-pro / visual / audit / ultrabrain</text>
+    <text x="36" y="261" class="body">• 护栏：黑名单 / 双看门狗 / WriteScopes / 20KB</text>
+    <text x="36" y="283" class="body">• 4 行极简交差 · 缺 CLI 输出中文指引</text>
+
+    <rect x="384" y="172" width="292" height="128" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.1" />
+    <text x="396" y="195" class="sub">路径 B · 可见窗口 (magpie-subagent v1.6)</text>
+    <text x="396" y="219" class="body">• cli="auto" 优先 agy.exe (-i 交互 TUI)</text>
+    <text x="396" y="241" class="body">• 缺 agy 输出 [cli-fallback-notice]</text>
+    <text x="396" y="263" class="body">• .task.md 契约 + 5 段式 .report.md</text>
+    <text x="396" y="285" class="body">• .done.json 自动对账 + 范围重叠告警</text>
+
+    <rect x="690" y="172" width="246" height="128" rx="8" fill="#0f172a" stroke="#334155" stroke-width="1.1" />
+    <text x="702" y="195" class="sub">路径 C · 跨模块协同 (/swarm)</text>
+    <text x="702" y="219" class="body">• workspace:"share" 独立副本</text>
+    <text x="702" y="241" class="body">• 共享留言板 @ 实时对齐契约</text>
+    <text x="702" y="263" class="body">• &gt;50 行编码下沉 dispatch.ps1</text>
+    <text x="702" y="285" class="body">• swarm_monitor 防停滞熔断</text>
+
+    <!-- Connector P2 -> P3 -->
+    <line x1="480" y1="312" x2="480" y2="334" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arrow-muted)" />
+
+    <!-- Row 3: Phase 3 -->
+    <rect x="12" y="338" width="432" height="198" rx="10" fill="#1e293b" stroke="#fbbf24" stroke-width="1.8" />
+    <text x="24" y="361" class="title">Phase 3 · 实证审查与卫生收口（pstack 精华）</text>
+
+    <rect x="24" y="375" width="198" height="68" rx="7" fill="#0f172a" stroke="#334155" stroke-width="1" />
+    <text x="36" y="397" class="sub">blast-radius (模板 I)</text>
+    <text x="36" y="417" class="body">1→5 级梯子写脚本</text>
+    <text x="36" y="434" class="body">实跑证明唯一安全前提</text>
+
+    <rect x="234" y="375" width="198" height="68" rx="7" fill="#0f172a" stroke="#334155" stroke-width="1" />
+    <text x="246" y="397" class="sub">interrogate (模板 J)</text>
+    <text x="246" y="417" class="body">对抗性审查：仅保留</text>
+    <text x="246" y="434" class="body">复现命令 + 失败输出</text>
+
+    <rect x="24" y="455" width="198" height="68" rx="7" fill="#0f172a" stroke="#334155" stroke-width="1" />
+    <text x="36" y="477" class="sub">comment-sicko (模板 K)</text>
+    <text x="36" y="497" class="body">只读猎杀废话注释</text>
+    <text x="36" y="514" class="body">与正确性抑制符</text>
+
+    <rect x="234" y="455" width="198" height="68" rx="7" fill="#0f172a" stroke="#334155" stroke-width="1" />
+    <text x="246" y="477" class="sub">de-slop + unslop</text>
+    <text x="246" y="497" class="body">前端 UI 减法精修</text>
+    <text x="246" y="514" class="body">文档与回复去 AI 腔</text>
+
+    <!-- Arrow P3 -> P4 -->
+    <line x1="444" y1="437" x2="468" y2="437" stroke="#60a5fa" stroke-width="2" marker-end="url(#arrow-primary)" />
+
+    <!-- Row 3: Phase 4 -->
+    <rect x="472" y="338" width="476" height="198" rx="10" fill="#1e293b" stroke="#34d399" stroke-width="1.8" />
+    <text x="484" y="361" class="title">Phase 4 · 功能地图自证、Helium 验收与发版</text>
+    <text x="484" y="388" class="accent">1. verify-map 生成 .agents/skills/verify-* 并实跑自证</text>
+    <text x="484" y="408" class="body">   (Launch → Doctor → Drive → Evidence → Cleanup)</text>
+    <text x="484" y="434" class="accent">2. Helium 审 git diff + WriteScopes + 功能地图</text>
+    <text x="484" y="454" class="body">   严分：地图漂移 / 脚手架缺口 / 产品真 Bug</text>
+    <text x="484" y="480" class="body">3. 返工复用 -Session（连续 3 轮无进展熔断回流主控）</text>
+    <text x="484" y="502" class="body">4. 脱敏 + 单测 → git push + 同步发 GitHub Release</text>
+    <text x="484" y="524" class="body">5. reflect 审批入库经验 · checkup.ps1 定期体检瘦身</text>
+  </g>
+</svg>
