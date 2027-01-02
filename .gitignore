@@ -13,3 +13,8 @@ scratch/
 # OS metadata
 .DS_Store
 Thumbs.db
+
+# Python & local agent state
+.omo/
+__pycache__/
+*.pyc

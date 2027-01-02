@@ -1,0 +1,28 @@
+{
+  "agents": {
+    "oracle": { "model": "magpie/group/qwen4-max", "reasoning": "high", "variant": "high", "fallback_models": ["magpie/auto/minimax-m4"] },
+    "hephaestus": { "model": "magpie/group/qwen4-max", "reasoning": "high", "variant": "high", "fallback_models": ["magpie/auto/minimax-m4"] },
+    "prometheus": { "model": "magpie/group/qwen4-max", "reasoning": "high", "variant": "high", "fallback_models": ["magpie/auto/minimax-m4"] },
+    "plan": { "model": "magpie/group/qwen4-max", "reasoning": "high", "variant": "high", "fallback_models": ["magpie/auto/minimax-m4"] },
+    "metis": { "model": "magpie/group/qwen4-max", "reasoning": "high", "variant": "high", "fallback_models": ["magpie/auto/minimax-m4"] },
+    "momus": { "model": "magpie/group/qwen4-max", "reasoning": "high", "variant": "high", "fallback_models": ["magpie/auto/minimax-m4"] },
+    "sisyphus": { "model": "magpie/auto/minimax-m4", "reasoning": "medium", "variant": "medium", "fallback_models": ["magpie/group/deepseek-v4.1-flash-1214"] },
+    "atlas": { "model": "magpie/auto/minimax-m4", "reasoning": "medium", "variant": "medium", "fallback_models": ["magpie/group/deepseek-v4.1-flash-1214"] },
+    "sisyphus-junior": { "model": "magpie/auto/minimax-m4", "reasoning": "low", "variant": "low", "fallback_models": ["magpie/group/deepseek-v4.1-flash-1214"] },
+    "build": { "model": "magpie/auto/minimax-m4", "reasoning": "low", "variant": "low", "fallback_models": ["magpie/group/deepseek-v4.1-flash-1214"] },
+    "OpenCode-Builder": { "model": "magpie/auto/minimax-m4", "reasoning": "low", "variant": "low", "fallback_models": ["magpie/group/deepseek-v4.1-flash-1214"] },
+    "explore": { "model": "magpie/group/deepseek-v4.1-flash-1214", "reasoning": "low", "variant": "low" },
+    "librarian": { "model": "magpie/group/deepseek-v4.1-flash-1214", "reasoning": "low", "variant": "low" },
+    "multimodal-looker": { "model": "magpie/auto/glm-5.4", "reasoning": "low", "variant": "low" }
+  },
+  "categories": {
+    "ultrabrain": { "model": "magpie/group/qwen4-max", "reasoning": "high", "variant": "high", "fallback_models": ["magpie/auto/minimax-m4"] },
+    "deep": { "model": "magpie/group/qwen4-max", "reasoning": "medium", "variant": "medium", "fallback_models": ["magpie/auto/minimax-m4"] },
+    "visual-engineering": { "model": "magpie/group/qwen4-max", "reasoning": "high", "variant": "high", "fallback_models": ["magpie/auto/glm-5.4"] },
+    "artistry": { "model": "magpie/group/qwen4-max", "reasoning": "high", "variant": "high", "fallback_models": ["magpie/auto/minimax-m4"] },
+    "unspecified-high": { "model": "magpie/auto/minimax-m4", "reasoning": "medium", "variant": "medium", "fallback_models": ["magpie/group/deepseek-v4.1-flash-1214"] },
+    "unspecified-low": { "model": "magpie/auto/minimax-m4", "reasoning": "low", "variant": "low", "fallback_models": ["magpie/group/deepseek-v4.1-flash-1214"] },
+    "quick": { "model": "magpie/group/deepseek-v4.1-flash-1214", "reasoning": "low", "variant": "low" },
+    "writing": { "model": "magpie/group/deepseek-v4.1-flash-1214", "reasoning": "low", "variant": "low" }
+  }
+}

@@ -1,6 +1,14 @@
 # Antigravity × Magpie Worker
 
-> 面向 Antigravity（Gemini Neon / Helium）与本地 Magpie 多模型池的轻量级多模型协同编排器：通过 `dispatch.ps1` 以双引擎（默认 `agy.exe`、备选 `opencode --pure`）调度 DeepSeek、Kimi、MiniMax、GLM、Qwen 等异构模型，完成侦察、多模型思路并排、分片施工与独立验收闭环。
+> 面向 Antigravity（Gemini Neon / Helium）与本地 Magpie 多模型池的一体化多模型协同套件：整合 **无头双引擎调度器（`deepseek-worker`）**、**可见原生终端 MCP 插件（`plugins/magpie-subagent` v1.5.0）** 与 **功能地图实证验收技能（`skills/verify-map`）**，覆盖侦察、思路并排、分片施工、实跑证据与独立验收闭环。
+
+## 一体化三大组件
+
+| 组件 | 路径 | 职责 |
+| --- | --- | --- |
+| **无头多模型编排器（`deepseek-worker`）** | 根目录 (`SKILL.md`, `scripts/`, `references/`) | 默认 `agy.exe` + 备选 `opencode --pure` 双引擎调度；模板 A–K（含 `arena` 合成、`blast-radius`、`interrogate`、`comment-sicko`）与 `hygiene-playbook.md`（`grill`/`prove-it`/`tidy`/`checkup`/`unslop`/`reflect`）；内置 `guardrails.ps1`、`checkup.ps1` 与 `install-size-hook.ps1` |
+| **可见原生窗口 MCP 插件（`magpie-subagent` v1.5.0）** | [plugins/magpie-subagent/](plugins/magpie-subagent/) | 通过 MCP stdio 桥接器在可见 Windows Terminal 窗口启动 `opencode` / `claude`，带 `.task.md` 契约头、5 段式 `.report.md`、`.done.json` 自动对账、`write_scopes` 重叠告警与一键 `install.ps1` |
+| **功能地图与实证验收（`verify-map`）** | [skills/verify-map/](skills/verify-map/) | 为项目生成并保鲜 `.agents/skills/verify-<app>/` 功能地图（含 `Source entry points` 秒定位源码 + `Launch/Doctor/Drive/Evidence/Cleanup` 实跑闭环），并在新项目 `docs/PRD.md` 与 `/goal` 中默认纳入；内置 `magpie-subagent` 试点功能地图 |
 
 ## 这是什么？解决了什么问题？
 
@@ -115,17 +123,29 @@ flowchart TD
 
 ## 安装与快速开始
 
-### 1. 安装技能目录
+### 1. 安装技能与插件
 
-将本仓库复制或克隆到 Antigravity 技能目录：
+在仓库根目录执行（按需安装全部三个组件）：
 
 ```powershell
-# 先克隆或解压仓库后，在仓库根目录执行：
-New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.gemini\config\skills\deepseek-worker" | Out-Null
-Copy-Item -Recurse -Force .\* "$env:USERPROFILE\.gemini\config\skills\deepseek-worker\"
+# 1) 无头多模型调度技能 (deepseek-worker)
+$dsDest = "$env:USERPROFILE\.gemini\config\skills\deepseek-worker"
+New-Item -ItemType Directory -Force -Path "$dsDest\scripts", "$dsDest\references" | Out-Null
+Copy-Item -Force .\SKILL.md "$dsDest\SKILL.md"
+Copy-Item -Force .\scripts\* "$dsDest\scripts\"
+Copy-Item -Force .\references\* "$dsDest\references\"
+
+# 2) 功能地图与实证验收技能 (verify-map)
+$vmDest = "$env:USERPROFILE\.gemini\config\skills\verify-map"
+New-Item -ItemType Directory -Force -Path "$vmDest\references" | Out-Null
+Copy-Item -Force .\skills\verify-map\SKILL.md "$vmDest\SKILL.md"
+Copy-Item -Force .\skills\verify-map\references\* "$vmDest\references\"
+
+# 3) 可见原生窗口 MCP 插件 (magpie-subagent v1.5.0)
+powershell -NoProfile -ExecutionPolicy Bypass -File .\plugins\magpie-subagent\install.ps1
 ```
 
-> 技能目录路径为 `%USERPROFILE%\.gemini\config\skills\deepseek-worker\`，其中 `scripts/dispatch.ps1` 默认也会从该路径读取 `ledger.jsonl`。
+> `scripts/dispatch.ps1` 默认使用 `%USERPROFILE%\.gemini\config\skills\deepseek-worker\ledger.jsonl` 记录派发台账；`install.ps1` 会自动生成本机专属的 `mcp_config.json`。
 
 ### 2. 配置本地 Magpie 网关
 
@@ -199,28 +219,51 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "$env:USERPROFILE\.gemini\co
 
 ```text
 antigravity-magpie-worker/
-├── README.md                        # 项目说明、路由表、基准与快速开始
-├── SKILL.md                         # 技能主入口（供 Agent 渐进式加载）
-├── LICENSE                          # MIT License
-├── .gitignore                       # 忽略台账、日志与隔离运行目录
+├── README.md                              # 一体化项目说明、路由表、基准与安装指南
+├── SKILL.md                               # deepseek-worker 技能主入口
+├── LICENSE                                # MIT License
+├── .gitignore                             # 忽略台账、日志、__pycache__ 与隔离目录
 ├── scripts/
-│   └── dispatch.ps1                 # 双引擎多模型调度与安全护栏核心脚本
-├── docs/
-│   └── workflow.md                  # 完整分层工作流图、路由与基准文档
+│   ├── dispatch.ps1                       # 双引擎多模型调度引擎
+│   ├── guardrails.ps1                     # 黑名单、只读校验、截断扫描等共享护栏
+│   ├── checkup.ps1                        # 常驻上下文与过期扩展体检脚本
+│   └── install-size-hook.ps1              # 单代码文件 >20 KB 提交前钩子安装器
 ├── references/
-│   ├── templates.md                 # 任务书与多模型并排单模板（A–G）
-│   └── swarm-playbook.md            # /swarm 跨模块协同手册
-└── examples/
-    └── GEMINI.md                    # 可合并到全局规则的协作约定示例
+│   ├── templates.md                       # 任务书与审查模板（A–K）
+│   ├── hygiene-playbook.md                # 工程卫生、unslop、reflect 与防重犯手册
+│   └── swarm-playbook.md                  # /swarm 跨模块协同手册
+├── docs/
+│   └── workflow.md                        # 完整分层工作流图、路由与基准文档
+├── examples/
+│   └── GEMINI.md                          # 可合并到全局规则的协作约定示例
+├── skills/
+│   └── verify-map/                        # 功能地图与实证验收技能
+│       ├── SKILL.md
+│       └── references/
+│           └── feature-map-template.md
+└── plugins/
+    └── magpie-subagent/                   # 可见原生窗口 MCP 插件 v1.5.0
+        ├── plugin.json
+        ├── README.md
+        ├── install.ps1
+        ├── server.py
+        ├── cp_*.py
+        ├── examples/
+        ├── skills/magpie-delegate/SKILL.md
+        ├── tests/test_cp_core.py
+        └── .agents/skills/verify-magpie-subagent/  # 试点功能地图参考
 ```
 
 ### 关键文件链接
 
-- [SKILL.md](SKILL.md) — 技能定义与核心命令速查
-- [scripts/dispatch.ps1](scripts/dispatch.ps1) — 调度器执行引擎
-- [docs/workflow.md](docs/workflow.md) — 完整工作流图、路由表与双引擎基准
-- [references/templates.md](references/templates.md) — 模板 A–G（开发、修 Bug、重构、返工、OMO、只读侦察、思路并排）
+- [SKILL.md](SKILL.md) — `deepseek-worker` 技能定义与核心命令速查
+- [scripts/dispatch.ps1](scripts/dispatch.ps1) — 双引擎调度器
+- [scripts/guardrails.ps1](scripts/guardrails.ps1) — 共享安全与质量护栏
+- [references/templates.md](references/templates.md) — 模板 A–K（含 `arena`、`blast-radius`、`interrogate`、`comment-sicko`）
+- [references/hygiene-playbook.md](references/hygiene-playbook.md) — 工程卫生、`unslop` 文字去 AI 腔与 `reflect` 经验审批入库
 - [references/swarm-playbook.md](references/swarm-playbook.md) — 大型跨模块 `/swarm` 协同手册
+- [skills/verify-map/SKILL.md](skills/verify-map/SKILL.md) — 项目功能地图生成、巡检与排障技能
+- [plugins/magpie-subagent/README.md](plugins/magpie-subagent/README.md) — `magpie-subagent` v1.5.0 插件说明
 - [examples/GEMINI.md](examples/GEMINI.md) — 全局协作规则示例
 - [LICENSE](LICENSE) — MIT 开源协议
 
